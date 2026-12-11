@@ -1,0 +1,14 @@
+packages:
+  # Each top-level folder is a provider.
+  - "*"
+
+allowBuilds:
+  esbuild: false
+  # Its postinstall only re-creates committed config.
+  "@wilsoon/eslint-config": false
+  # The binary comes from @dprint/<platform>.
+  dprint: false
+
+# Our own packages skip the release-age delay.
+minimumReleaseAgeExclude:
+  - "@wilsoon/*"

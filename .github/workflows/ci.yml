@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 12
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Dependabot doesn't touch peer ranges, so a new major must be accepted by hand.
+      - name: Check auth-core against each peer range
+        run: |
+          node -e '
+            const fs = require("fs");
+            let failed = false;
+            for (const dir of fs.readdirSync(".")) {
+              if (!fs.existsSync(`${dir}/package.json`)) continue;
+              const pkg = require(`./${dir}/package.json`);
+              const range = pkg.peerDependencies?.["@wilsoon/auth-core"];
+              if (!range) continue;
+              const installed = require(`./${dir}/node_modules/@wilsoon/auth-core/package.json`).version;
+              if (installed.split(".")[0] !== range.replace(/^\^/, "").split(".")[0]) {
+                console.log(`::error::${pkg.name}: @wilsoon/auth-core ${installed} is outside the peer range ${range}. Widen peerDependencies once the profile supports it.`);
+                failed = true;
+              }
+            }
+            process.exit(failed ? 1 : 0);
+          '
+
+      - run: pnpm build
+
+      - run: pnpm typecheck
+
+      - name: Lint
+        run: |
+          pnpm lint
+          if ! git diff --exit-code; then
+            echo "::error::pnpm lint changed the files above. Run it locally and commit the result."
+            exit 1
+          fi
+
+      - run: pnpm test
+
+  # Profiles whose provider runs in CI.
+  keycloak:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start Keycloak
+        run: docker compose -f keycloak/test/integration/compose.yaml up -d --wait
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 12
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - run: pnpm --filter ./keycloak test:integration
+        env:
+          KEYCLOAK_URL: http://localhost:8080
+
+      - name: Keycloak logs
+        if: failure()
+        run: docker compose -f keycloak/test/integration/compose.yaml logs
+
+  # Hosted providers, using repository secrets. Suites without secrets skip.
+  live:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 12
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - run: pnpm --filter ./entra --filter ./okta --filter ./auth0 --filter ./cognito test:integration
+        env:
+          ENTRA_TENANT_ID: ${{ secrets.ENTRA_TENANT_ID }}
+          ENTRA_CLIENT_ID: ${{ secrets.ENTRA_CLIENT_ID }}
+          ENTRA_CLIENT_SECRET: ${{ secrets.ENTRA_CLIENT_SECRET }}
+          ENTRA_API_CLIENT_ID: ${{ secrets.ENTRA_API_CLIENT_ID }}
+          OKTA_DOMAIN: ${{ secrets.OKTA_DOMAIN }}
+          OKTA_CLIENT_ID: ${{ secrets.OKTA_CLIENT_ID }}
+          OKTA_CLIENT_SECRET: ${{ secrets.OKTA_CLIENT_SECRET }}
+          OKTA_USERNAME: ${{ secrets.OKTA_USERNAME }}
+          OKTA_PASSWORD: ${{ secrets.OKTA_PASSWORD }}
+          OKTA_SCOPE: ${{ secrets.OKTA_SCOPE }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          AUTH0_AUDIENCE: ${{ secrets.AUTH0_AUDIENCE }}
+          COGNITO_USER_POOL_ID: ${{ secrets.COGNITO_USER_POOL_ID }}
+          COGNITO_CLIENT_ID: ${{ secrets.COGNITO_CLIENT_ID }}
+          COGNITO_CLIENT_SECRET: ${{ secrets.COGNITO_CLIENT_SECRET }}
+          COGNITO_USERNAME: ${{ secrets.COGNITO_USERNAME }}
+          COGNITO_PASSWORD: ${{ secrets.COGNITO_PASSWORD }}
