@@ -1,0 +1,19 @@
+{
+  "name": "wilsoon-auth-providers-ext",
+  "private": true,
+  "description": "Third-party provider profiles for @wilsoon/auth-core",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "test:integration": "pnpm -r --if-present run test:integration",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "wlint",
+    "release": "pnpm build && pnpm typecheck && pnpm test && pnpm -r publish --access public"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@wilsoon/eslint-config": "^0.4.2",
+    "jose": "^5.10.0",
+    "typescript": "^5.0.0"
+  }
+}
