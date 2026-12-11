@@ -1,0 +1,59 @@
+{
+  "name": "@wilsoon/auth-provider-keycloak",
+  "version": "3.0.0",
+  "description": "Keycloak provider profile for @wilsoon/auth-core: realm and client roles, groups, service account detection and realm helpers",
+  "keywords": [
+    "oidc",
+    "openid-connect",
+    "keycloak",
+    "provider-profile",
+    "roles"
+  ],
+  "author": "Wilson Oon",
+  "homepage": "https://github.com/Wilsoon7721/wilsoon-auth-providers-ext/tree/main/keycloak#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wilsoon7721/wilsoon-auth-providers-ext.git",
+    "directory": "keycloak"
+  },
+  "bugs": {
+    "url": "https://github.com/Wilsoon7721/wilsoon-auth-providers-ext/issues"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "test": "vitest run --dir test/unit",
+    "test:integration": "vitest run --dir test/integration",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@wilsoon/auth-core": "^3.2.0"
+  },
+  "devDependencies": {
+    "@wilsoon/auth-core": "^3.2.0",
+    "jose": "^5.10.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
