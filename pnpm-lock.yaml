@@ -24,8 +24,8 @@ importers:
   auth0:
     devDependencies:
       '@wilsoon/auth-core':
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
       jose:
         specifier: ^5.10.0
         version: 5.10.0
@@ -42,8 +42,8 @@ importers:
   cognito:
     devDependencies:
       '@wilsoon/auth-core':
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
       jose:
         specifier: ^5.10.0
         version: 5.10.0
@@ -60,8 +60,8 @@ importers:
   entra:
     devDependencies:
       '@wilsoon/auth-core':
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
       jose:
         specifier: ^5.10.0
         version: 5.10.0
@@ -78,8 +78,8 @@ importers:
   keycloak:
     devDependencies:
       '@wilsoon/auth-core':
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
       jose:
         specifier: ^5.10.0
         version: 5.10.0
@@ -96,8 +96,8 @@ importers:
   okta:
     devDependencies:
       '@wilsoon/auth-core':
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
       jose:
         specifier: ^5.10.0
         version: 5.10.0
@@ -803,8 +803,8 @@ packages:
   '@vitest/utils@4.1.12':
     resolution: {integrity: sha512-Q3awXrwOfEV+qc3WmO5ONyE0yO7Q1gQ9/oyHxGLZ/pl7N3NO/ZztqQwKLuwMkV+CA1JYSIeO3gkHnRDIo4AVaA==}
 
-  '@wilsoon/auth-core@3.2.0':
-    resolution: {integrity: sha512-TEnjJP2tN6FpWIwo6eqWlfGawKIu5Ia+55TRFz1WXxCf9cLsX+B0rC8iD6jCAJTL2JysYckoCkoDaR/x4puktA==}
+  '@wilsoon/auth-core@3.3.0':
+    resolution: {integrity: sha512-lwvbJ+5cnQ6EaL7pR8Fyzpk91O7MqksnJrj2ejccj5dMXANhSV9lNbBR0ChF3NAzjDUkGiMtx5xcfqjd++RAeg==}
     engines: {node: '>=18'}
 
   '@wilsoon/eslint-config@0.4.4':
@@ -2005,7 +2005,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@wilsoon/auth-core@3.2.0':
+  '@wilsoon/auth-core@3.3.0':
     dependencies:
       jose: 5.10.0
 
